@@ -1,0 +1,110 @@
+
+# Initialize an empty employee data frame
+employees <- data.frame(
+  ID = integer(),
+  Name = character(),
+  Department = character(),
+  Salary = numeric(),
+  stringsAsFactors = FALSE
+)
+add_employee <- function(df, id, name, dept, salary) {
+  if (id %in% df$ID) {
+    cat("Error: Employee ID", id, "already exists.\n")
+    return(df)
+  }
+  new_row <- data.frame(ID = id, Name = name, Department = dept, Salary = salary, stringsAsFactors = FALSE)
+  df <- rbind(df, new_row)
+  cat("Employee added successfully.\n")
+  return(df)
+}
+search_employee <- function(df, key) {
+  result <- df[df$ID == suppressWarnings(as.integer(key)) | grepl(key, df$Name, ignore.case = TRUE), ]
+  if (nrow(result) == 0) {
+    cat("No matching employee found.\n")
+  } else {
+    print(result)
+  }
+  return(result)
+}
+update_employee <- function(df, id, name = NULL, dept = NULL, salary = NULL) {
+  idx <- which(df$ID == id)
+  if (length(idx) == 0) {
+    cat("Employee ID", id, "not found.\n")
+    return(df)
+  }
+  if (!is.null(name))   df$Name[idx] <- name
+  if (!is.null(dept))   df$Department[idx] <- dept
+  if (!is.null(salary)) df$Salary[idx] <- salary
+  cat("Employee updated successfully.\n")
+  return(df)
+}
+delete_employee <- function(df, id) {
+  if (!(id %in% df$ID)) {
+    cat("Employee ID", id, "not found.\n")
+    return(df)
+  }
+  df <- df[df$ID != id, ]
+  cat("Employee deleted successfully.\n")
+  return(df)
+}
+display_employees <- function(df) {
+  if (nrow(df) == 0) {
+    cat("No employee records found.\n")
+  } else {
+    print(df)
+  }
+}
+run_menu <- function() {
+  df <- employees
+  repeat {
+    cat("\n===== Employee Record Management System =====\n")
+    cat("1. Add Employee\n")
+    cat("2. Search Employee\n")
+    cat("3. Update Employee\n")
+    cat("4. Delete Employee\n")
+    cat("5. Display All Employees\n")
+    cat("6. Exit\n")
+    choice <- readline(prompt = "Enter your choice: ")
+
+    if (choice == "1") {
+      id     <- as.integer(readline("Enter ID: "))
+      name   <- readline("Enter Name: ")
+      dept   <- readline("Enter Department: ")
+      salary <- as.numeric(readline("Enter Salary: "))
+      df <- add_employee(df, id, name, dept, salary)
+
+    } else if (choice == "2") {
+      key <- readline("Enter ID or Name to search: ")
+      search_employee(df, key)
+
+    } else if (choice == "3") {
+      id <- as.integer(readline("Enter ID to update: "))
+      name   <- readline("New Name (leave blank to skip): ")
+      dept   <- readline("New Department (leave blank to skip): ")
+      salary_input <- readline("New Salary (leave blank to skip): ")
+      name   <- if (name == "") NULL else name
+      dept   <- if (dept == "") NULL else dept
+      salary <- if (salary_input == "") NULL else as.numeric(salary_input)
+      df <- update_employee(df, id, name, dept, salary)
+
+    } else if (choice == "4") {
+      id <- as.integer(readline("Enter ID to delete: "))
+      df <- delete_employee(df, id)
+
+    } else if (choice == "5") {
+      display_employees(df)
+
+    } else if (choice == "6") {
+      cat("Exiting program. Goodbye!\n")
+      break
+
+    } else {
+      cat("Invalid choice. Please try again.\n")
+    }
+  }
+}
+
+if (interactive()) {
+  run_menu()
+}
+
